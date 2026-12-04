@@ -5,13 +5,18 @@
   "private": true,
   "scripts": {
     "build:css": "tailwindcss -i ./src/input.css -o ./src/output.css",
+    "build:ts": "tsc",
+    "build": "npm run build:css && npm run build:ts",
     "watch:css": "tailwindcss -i ./src/input.css -o ./src/output.css --watch",
+    "watch:ts": "tsc --watch",
+    "check": "tsc --noEmit",
     "serve": "serve . -l 8080",
-    "dev": "tailwindcss -i ./src/input.css -o ./src/output.css --watch & serve . -l 8080"
+    "dev": "tailwindcss -i ./src/input.css -o ./src/output.css --watch & tsc --watch & serve . -l 8080"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.3",
     "serve": "^14.2.0",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2"
   }
 }

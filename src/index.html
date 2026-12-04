@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel de Músicas de uma Playlist</title>
   <link rel="stylesheet" href="./output.css">
-  <link rel="icon" href="../imagens/capa-playlist.svg" type="image/svg+xml">
-  <script src="./script.js" defer></script>
+  <link rel="icon" href="../imagens/capa-playlist.png" type="image/svg+xml">
+  <script type="module" src="../dist/script.js"></script>
 </head>
 <body class="bg-fundo font-sans leading-relaxed text-white">
 
@@ -63,6 +63,51 @@
     <section id="musicas" class="scroll-mt-4 py-8">
       <h2 class="mb-1 text-2xl font-bold tracking-tight">Músicas da playlist</h2>
       <p class="text-texto-suave">Cada cartão mostra o nome da música, sua duração e se ela é curta ou longa.</p>
+            <!-- ETAPA 6: formulário para incluir uma nova faixa -->
+      <form id="formulario-musica" novalidate class="mt-5 rounded-lg bg-painel p-5">
+        <h3 class="mb-3 text-lg font-bold">Incluir nova faixa</h3>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
+          <div>
+            <label for="campo-titulo" class="mb-1 block text-sm font-bold text-texto-suave">Título</label>
+            <input id="campo-titulo" type="text" autocomplete="off"
+              class="w-full rounded-md border border-neutral-600 bg-neutral-800 px-3 py-2 text-white focus-visible:outline-3 focus-visible:outline-verde">
+          </div>
+          <div>
+            <label for="campo-artista" class="mb-1 block text-sm font-bold text-texto-suave">Artista</label>
+            <input id="campo-artista" type="text" autocomplete="off"
+              class="w-full rounded-md border border-neutral-600 bg-neutral-800 px-3 py-2 text-white focus-visible:outline-3 focus-visible:outline-verde">
+          </div>
+          <div>
+            <label for="campo-duracao" class="mb-1 block text-sm font-bold text-texto-suave">Duração (minutos)</label>
+            <input id="campo-duracao" type="number" step="0.1" inputmode="decimal" aria-describedby="dica-duracao"
+              class="w-full rounded-md border border-neutral-600 bg-neutral-800 px-3 py-2 text-white focus-visible:outline-3 focus-visible:outline-verde">
+            <p id="dica-duracao" class="mt-1 text-xs text-texto-suave">--</p>
+          </div>
+          <div class="lg:pt-6">
+            <button type="submit"
+              class="w-full rounded-full bg-verde px-6 py-2 font-bold text-black transition hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
+              Incluir faixa
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- ETAPA 8: filtro por duração da faixa -->
+      <div class="mt-4 rounded-lg bg-painel p-5">
+        <label for="filtro-faixa" class="mb-1 block text-sm font-bold text-texto-suave">Filtrar por duração</label>
+        <select id="filtro-faixa"
+          class="w-full rounded-md border border-neutral-600 bg-neutral-800 px-3 py-2 text-white focus-visible:outline-3 focus-visible:outline-verde sm:w-64">
+          <option value="todas">Todas as músicas</option>
+          <option value="curta">Músicas curtas</option>
+          <option value="media">Músicas médias</option>
+          <option value="longa">Músicas longas</option>
+        </select>
+      </div>
+
+      <!-- Área de avisos: o JavaScript escreve aqui as mensagens de sucesso, erro e informação.
+           role="status" faz o leitor de tela anunciar o texto quando ele muda. -->
+      <p id="mensagem" role="status" aria-live="polite"></p>
+
       <!-- Os cartões são criados pelo JavaScript dentro desta lista -->
       <ol id="lista-musicas" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></ol>
     </section>
@@ -70,7 +115,7 @@
     <section id="resultados" class="scroll-mt-4 py-8">
       <h2 class="mb-4 text-2xl font-bold tracking-tight">Resultados calculados</h2>
 
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <article class="rounded-lg border-2 border-verde bg-painel p-5">
           <h3 class="text-sm font-bold text-texto-suave">Duração total</h3>
           <p class="mt-1 text-4xl font-extrabold text-verde" id="resultado-total">--</p>
@@ -82,6 +127,10 @@
         <article class="rounded-lg bg-painel p-5">
           <h3 class="text-sm font-bold text-texto-suave">Músicas curtas</h3>
           <p class="mt-1 text-3xl font-extrabold" id="resultado-curtas">--</p>
+        </article>
+        <article class="rounded-lg bg-painel p-5">
+          <h3 class="text-sm font-bold text-texto-suave">Músicas médias</h3>
+          <p class="mt-1 text-3xl font-extrabold" id="resultado-medias">--</p>
         </article>
         <article class="rounded-lg bg-painel p-5">
           <h3 class="text-sm font-bold text-texto-suave">Músicas longas</h3>
@@ -103,9 +152,14 @@
         mostradas acima. Os limites abaixo são as referências usadas nas comparações:
       </p>
       <ul class="mt-4 space-y-2 rounded-lg border-l-4 border-verde bg-painel p-5">
-        <li>
+                <li>
           Música <strong>curta</strong>: duração menor que
           <span id="regra-limite-musica" class="font-bold text-verde">--</span> min.
+        </li>
+        <li>
+          Música <strong>média</strong>: duração de
+          <span id="regra-media-de" class="font-bold text-verde">--</span> até menos de
+          <span id="regra-media-ate" class="font-bold text-verde">--</span> min.
         </li>
         <li>
           Música <strong>longa</strong>: duração igual ou maior que
