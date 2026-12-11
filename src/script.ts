@@ -1,20 +1,15 @@
-// ETAPAS 4 e 5 (já feitas): tipos, estado, renderização e indicadores.
-// ETAPA 6: formulário para incluir uma nova faixa (com validação).
-// ETAPA 7: botão para adicionar/remover uma faixa da playlist.
-// ETAPA 8: filtro de faixas curtas, médias ou longas.
-
 // ---------- TIPOS ----------
 
-// União literal: a classificação de UMA faixa só pode ter um destes 3 valores.
+// a classificação de UMA faixa só pode ter um destes 3 valores.
 type FaixaDuracao = "curta" | "media" | "longa";
 
 // Classificação da PLAYLIST inteira (já existia no projeto).
 type ClassificacaoPlaylist = "Curta" | "Média" | "Longa";
 
-// ETAPA 8: o filtro aceita as 3 faixas OU "todas" (sem filtro).
+// o filtro aceita as 3 faixas OU "todas" (sem filtro).
 type FiltroFaixa = FaixaDuracao | "todas";
 
-// ETAPA 6: os 3 tipos de mensagem que a tela pode mostrar.
+// os 3 tipos de mensagem que a tela pode mostrar.
 type TipoMensagem = "sucesso" | "erro" | "info";
 
 // A entidade principal do projeto.
@@ -27,7 +22,7 @@ interface Musica {
   observacao?: string;        // o "?" significa opcional (ex.: "Ao Vivo")
 }
 
-// ETAPA 6: o resultado da validação é de UM de dois tipos:
+// o resultado da validação é de UM de dois tipos:
 // válido (com os dados limpos) ou inválido (com a mensagem e o campo com problema).
 interface NovaMusicaValida {
   valido: true;
@@ -51,7 +46,7 @@ interface CamposFormulario {
   duracao: HTMLInputElement;
 }
 
-// ---------- CONFIGURAÇÕES (fáceis de alterar) ----------
+// ---------- CONFIGURAÇÕES ----------
 
 const nomePlaylist: string = "Viagem de Estrada";
 const LIMITE_MUSICA_MEDIA: number = 3;     // a partir de 3 min a música é "média"
@@ -76,7 +71,7 @@ const ESTILOS_FAIXA: Record<FaixaDuracao, string> = {
   longa: "bg-verde text-black"
 };
 
-// ETAPA 8: como cada opção do filtro aparece nas mensagens.
+// como cada opção do filtro aparece nas mensagens.
 const NOMES_FILTRO: Record<FiltroFaixa, string> = {
   todas: "todas",
   curta: "curtas",
@@ -84,7 +79,7 @@ const NOMES_FILTRO: Record<FiltroFaixa, string> = {
   longa: "longas"
 };
 
-// ETAPA 6: estilo e prefixo de cada tipo de mensagem.
+// estilo e prefixo de cada tipo de mensagem.
 // O prefixo em texto garante que a mensagem não dependa só da cor.
 const ESTILOS_MENSAGEM: Record<TipoMensagem, string> = {
   sucesso: "text-verde",
@@ -193,7 +188,7 @@ function montarNomeExibido(musica: Musica): string {
   return musica.observacao ? `${base} (${musica.observacao})` : base;
 }
 
-// ---------- ETAPA 6: MENSAGENS ----------
+// ---------- MENSAGENS ----------
 
 // Mostra uma mensagem na área de avisos (sucesso, erro ou informação).
 function mostrarMensagem(texto: string, tipo: TipoMensagem): void {
@@ -202,7 +197,7 @@ function mostrarMensagem(texto: string, tipo: TipoMensagem): void {
   area.textContent = `${PREFIXOS_MENSAGEM[tipo]}${texto}`;
 }
 
-// ---------- ETAPA 8: FILTRO ----------
+// ---------- FILTRO ----------
 
 // Confere se um texto qualquer é uma opção válida do filtro.
 // "valor is FiltroFaixa" avisa o TypeScript: se devolver true, o texto é um FiltroFaixa.
@@ -253,7 +248,7 @@ function criarCartao(musica: Musica, numero: number): HTMLLIElement {
   item.appendChild(duracao);
   item.appendChild(tipo);
 
-  // ETAPA 7: etiqueta escrita para quem está fora da playlist
+  // etiqueta escrita para quem está fora da playlist
   if (!musica.adicionada) {
     const fora = document.createElement("p");
     fora.className = "mb-3 ml-2 inline-block rounded-full bg-neutral-700 px-3 py-0.5 text-xs font-bold text-white";
@@ -263,7 +258,7 @@ function criarCartao(musica: Musica, numero: number): HTMLLIElement {
 
   item.appendChild(barra);
 
-  // ETAPA 7: botão que adiciona ou remove a música da playlist.
+  // botão que adiciona ou remove a música da playlist.
   // Botão de verdade funciona com Tab, Enter e Espaço (teclado).
   const botao = document.createElement("button");
   botao.type = "button";
@@ -371,7 +366,7 @@ function atualizarMusicas(novaLista: Musica[]): void {
   renderizar();
 }
 
-// ---------- ETAPA 6: FORMULÁRIO DE NOVA FAIXA ----------
+// ---------- FORMULÁRIO DE NOVA FAIXA ----------
 
 function obterCampos(): CamposFormulario {
   return {
@@ -468,7 +463,7 @@ function tratarEnvioFormulario(evento: SubmitEvent): void {
   campos.titulo.focus();
 }
 
-// ---------- ETAPA 7: ADICIONAR / REMOVER DA PLAYLIST ----------
+// ---------- ADICIONAR / REMOVER DA PLAYLIST ----------
 
 // Devolve uma lista NOVA em que só a música com esse id teve "adicionada" invertida.
 // O { ...musica } copia o objeto, então o original não é alterado.
@@ -495,7 +490,7 @@ function alternarPresenca(id: number): void {
   }
 }
 
-// ---------- ETAPA 8: EVENTO DO FILTRO ----------
+// ---------- EVENTO DO FILTRO ----------
 
 function tratarMudancaFiltro(): void {
   const select = obterElementoTipado("filtro-faixa", HTMLSelectElement);
